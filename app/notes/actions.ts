@@ -5,7 +5,7 @@ import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { checkNote, checkUsername } from "@/lib/moderation";
 import { currentMemberId, endMemberSession, hashPassword, startMemberSession, verifyPassword } from "@/lib/members";
-import { addNote, createMember, deleteNote, getNoteById, getMemberById, getMemberByUsername, getPostById, reportNote, setNoteStatus, storageIsWritable } from "@/lib/store";
+import { addNote, createMember, deleteNote, getNoteById, toggleCandle, getMemberById, getMemberByUsername, getPostById, reportNote, setNoteStatus, storageIsWritable } from "@/lib/store";
 import { tooMany } from "@/lib/rateLimit";
 import { safeNext } from "@/lib/safeNext";
 
@@ -150,4 +150,44 @@ export async function deleteOwnNoteAction(formData: FormData) {
     }
   }
   redirect(back === "/notes" ? "/notes#wall" : `${back}#comments`);
+}
+
+// A reply under a note on the wall. Same account, same checks, same reporting as a note.
+export async function postReply(_prev: FormState, formData: FormData): Promise<FormState> {
+  const member = await activeMember();
+  if (!member) return { kind: "error", text: "Please sign in to reply." };
+  if (tooMany(`reply:${member.id}`, 8)) return { kind: "error", text: "Please wait a few minutes before replying again." };
+
+  const parentId = String(formData.get("parent_id") || "");
+  const parent = parentId ? await getNoteById(parentId) : null;
+  if (!parent || parent.status !== "approved" || parent.post_id || parent.parent_id) {
+    return { kind: "error", text: "This note is not taking replies." };
+  }
+
+  const body = String(formData.get("reply") || "").replace(/\s+/g, " ").trim().slice(0, NOTE_MAX);
+  const anonymous = formData.get("anonymous") === "on";
+  if (body.length < 2) return { kind: "error", text: "Please write a few words first." };
+
+  const check = checkNote(body);
+  if (check.verdict === "reject") return { kind: "error", text: check.reason };
+
+  const status = check.verdict === "hold" ? "pending" : "approved";
+  await addNote({ body, place: "", member_id: member.id, show_name: !anonymous, status, parent_id: parent.id });
+  revalidatePath("/notes");
+
+  if (status === "pending") return { kind: "crisis", text: CRISIS_TEXT };
+  return { kind: "ok", text: "Your reply is up." };
+}
+
+// "I'm awake too." Tapping again takes it back.
+export async function toggleCandleAction(formData: FormData) {
+  const member = await activeMember();
+  const noteId = String(formData.get("id") || "");
+  if (!member) redirect("/notes/sign-in?next=" + encodeURIComponent("/notes#wall"));
+  if (noteId && !tooMany(`candle:${member.id}`, 60)) {
+    const note = await getNoteById(noteId);
+    if (note && note.status === "approved" && !note.post_id && !note.parent_id) await toggleCandle(noteId, member.id);
+    revalidatePath("/notes");
+  }
+  // No redirect: the wall refreshes in place, so you stay where you were on the page.
 }

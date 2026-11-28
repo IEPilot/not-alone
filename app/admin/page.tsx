@@ -55,6 +55,8 @@ export default async function AdminPage({
     listMembers(),
   ]);
   const postTitles = new Map(allPosts.map((p) => [p.id, { title: p.title, slug: p.slug }]));
+  const noteBodies = new Map(notes.map((n) => [n.id, n.body]));
+  const short = (t: string) => (t.length > 40 ? `${t.slice(0, 40)}…` : t);
   const heldNotes = notes.filter((n) => n.status === "pending");
   const otherNotes = notes.filter((n) => n.status !== "pending").slice(0, 30);
   const posts = allPosts;
@@ -204,7 +206,8 @@ export default async function AdminPage({
       <h2 id="notes" style={{ marginTop: "4rem" }}>
         Notes and comments{" "}
         <span className="muted mono" style={{ fontSize: "0.9rem" }}>
-          ({notes.filter((n) => n.status === "approved" && !n.post_id).length} on the wall,{" "}
+          ({notes.filter((n) => n.status === "approved" && !n.post_id && !n.parent_id).length} on the wall,{" "}
+          {notes.filter((n) => n.status === "approved" && n.parent_id).length} replies,{" "}
           {notes.filter((n) => n.status === "approved" && n.post_id).length} blog comments)
         </span>
       </h2>
@@ -221,12 +224,13 @@ export default async function AdminPage({
           <div key={n.id} className="resource">
             <p className="muted mono" style={{ fontSize: "0.75rem", marginBottom: "0.6rem" }}>
               <span className={`badge ${n.status === "approved" ? "badge--live" : ""}`}>
-                {n.status === "pending" ? "held" : n.status === "approved" ? (n.post_id ? "showing" : "on the wall") : "hidden"}
+                {n.status === "pending" ? "held" : n.status === "approved" ? (n.post_id || n.parent_id ? "showing" : "on the wall") : "hidden"}
               </span>{" "}
               {formatDate(n.created_at)} · {n.username ?? "unknown"}
               {n.show_name ? "" : " (posted anonymously)"}
               {n.place ? ` · ${n.place}` : ""}
               {n.reports > 0 ? ` · ${n.reports} report${n.reports === 1 ? "" : "s"}` : ""}
+              {n.parent_id && ` · reply to “${short(noteBodies.get(n.parent_id) ?? "a note")}”`}
               {n.post_id && (
                 <>
                   {" · comment on "}
@@ -243,7 +247,7 @@ export default async function AdminPage({
               <input type="hidden" name="id" value={n.id} />
               {n.status !== "approved" && (
                 <button className="btn btn--ghost" name="action" value="approve">
-                  {n.post_id ? "Show it" : "Put on the wall"}
+                  {n.post_id || n.parent_id ? "Show it" : "Put on the wall"}
                 </button>
               )}
               {n.status === "approved" && (
@@ -255,7 +259,7 @@ export default async function AdminPage({
                 className="btn btn--danger"
                 name="action"
                 value="delete"
-                confirm={`Delete this ${n.post_id ? "comment" : "note"} for good? (To just take it down, use Hide.)`}
+                confirm={`Delete this ${n.post_id ? "comment" : n.parent_id ? "reply" : "note (and any replies under it)"} for good? (To just take it down, use Hide.)`}
               >
                 Delete
               </ConfirmButton>

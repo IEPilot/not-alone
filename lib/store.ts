@@ -46,6 +46,7 @@ export type Note = {
   show_name: boolean;
   reports: number;
   post_id: string | null; // set when this is a comment on a blog post; null for the notes wall
+  parent_id: string | null; // set when this is a reply to a note on the wall
   username: string | null; // the author's username, filled in when listing
   created_at: string;
 };
@@ -80,6 +81,7 @@ type LocalDb = {
   notes?: Note[];
   members?: Member[];
   reports?: { note_id: string; member_id: string }[];
+  candles?: { note_id: string; member_id: string }[];
   chapters?: BookChapter[];
 };
 
@@ -389,6 +391,7 @@ export async function addNote(n: {
   show_name: boolean;
   status: NoteStatus;
   post_id?: string | null;
+  parent_id?: string | null;
 }): Promise<void> {
   if (hasSupabase) {
     const { error } = await sb().from("nam_notes").insert(n);
@@ -397,7 +400,7 @@ export async function addNote(n: {
   }
   const db = await readLocal();
   db.notes = db.notes || [];
-  db.notes.push({ id: randomUUID(), ...n, post_id: n.post_id ?? null, reports: 0, username: null, created_at: new Date().toISOString() });
+  db.notes.push({ id: randomUUID(), ...n, post_id: n.post_id ?? null, parent_id: n.parent_id ?? null, reports: 0, username: null, created_at: new Date().toISOString() });
   await writeLocal(db);
 }
 
@@ -418,7 +421,7 @@ export async function listNotes(
       .limit(limit);
     if (opts.approvedOnly) q = q.eq("status", "approved");
     if (opts.postId) q = q.eq("post_id", opts.postId);
-    else if (scope === "wall") q = q.is("post_id", null);
+    else if (scope === "wall") q = q.is("post_id", null).is("parent_id", null);
     else if (scope === "comments") q = q.not("post_id", "is", null);
     const { data, error } = await q;
     if (error) throw new Error(error.message);
@@ -427,14 +430,96 @@ export async function listNotes(
   const db = await readLocal();
   const names = new Map((db.members || []).map((m) => [m.id, m.username]));
   const notes = (db.notes || [])
-    .map((n) => ({ ...n, post_id: n.post_id ?? null }))
+    .map((n) => ({ ...n, post_id: n.post_id ?? null, parent_id: n.parent_id ?? null }))
     .filter((n) => !opts.approvedOnly || n.status === "approved")
     .filter((n) =>
-      opts.postId ? n.post_id === opts.postId : scope === "wall" ? !n.post_id : scope === "comments" ? Boolean(n.post_id) : true,
+      opts.postId
+        ? n.post_id === opts.postId
+        : scope === "wall"
+          ? !n.post_id && !n.parent_id
+          : scope === "comments"
+            ? Boolean(n.post_id)
+            : true,
     );
   return (oldestFirst ? notes : [...notes].reverse())
     .slice(0, limit)
     .map((n) => ({ ...n, username: n.member_id ? names.get(n.member_id) ?? null : null }));
+}
+
+// Replies shown under wall notes: approved only, oldest first, grouped by the note they answer.
+export async function listReplies(parentIds: string[]): Promise<Map<string, Note[]>> {
+  const out = new Map<string, Note[]>();
+  if (parentIds.length === 0) return out;
+  let rows: Note[];
+  if (hasSupabase) {
+    const { data, error } = await sb()
+      .from("nam_notes")
+      .select("*, nam_members!nam_notes_member_id_fkey(username)")
+      .in("parent_id", parentIds)
+      .eq("status", "approved")
+      .order("created_at", { ascending: true })
+      .limit(2000);
+    if (error) throw new Error(error.message);
+    rows = ((data || []) as NoteRow[]).map(withUsername);
+  } else {
+    const db = await readLocal();
+    const names = new Map((db.members || []).map((m) => [m.id, m.username]));
+    const ids = new Set(parentIds);
+    rows = (db.notes || [])
+      .filter((n) => n.parent_id && ids.has(n.parent_id) && n.status === "approved")
+      .map((n) => ({ ...n, post_id: null, parent_id: n.parent_id ?? null, username: n.member_id ? names.get(n.member_id) ?? null : null }));
+  }
+  for (const r of rows) {
+    const list = out.get(r.parent_id!) || [];
+    list.push(r);
+    out.set(r.parent_id!, list);
+  }
+  return out;
+}
+
+/* "I'm awake too": one candle per member per note. */
+export async function candleCounts(noteIds: string[], memberId?: string | null): Promise<{ counts: Map<string, number>; mine: Set<string> }> {
+  const counts = new Map<string, number>();
+  const mine = new Set<string>();
+  if (noteIds.length === 0) return { counts, mine };
+  let rows: { note_id: string; member_id: string }[];
+  if (hasSupabase) {
+    const { data, error } = await sb().from("nam_note_candles").select("note_id, member_id").in("note_id", noteIds).limit(20000);
+    if (error) throw new Error(error.message);
+    rows = data || [];
+  } else {
+    const db = await readLocal();
+    const ids = new Set(noteIds);
+    rows = (db.candles || []).filter((c) => ids.has(c.note_id));
+  }
+  for (const r of rows) {
+    counts.set(r.note_id, (counts.get(r.note_id) || 0) + 1);
+    if (memberId && r.member_id === memberId) mine.add(r.note_id);
+  }
+  return { counts, mine };
+}
+
+// Lights the candle, or puts it out if this member already lit it. Returns whether it is now lit.
+export async function toggleCandle(noteId: string, memberId: string): Promise<boolean> {
+  if (hasSupabase) {
+    const existing = await sb().from("nam_note_candles").select("note_id").eq("note_id", noteId).eq("member_id", memberId).maybeSingle();
+    if (existing.error) throw new Error(existing.error.message);
+    if (existing.data) {
+      const { error } = await sb().from("nam_note_candles").delete().eq("note_id", noteId).eq("member_id", memberId);
+      if (error) throw new Error(error.message);
+      return false;
+    }
+    const { error } = await sb().from("nam_note_candles").insert({ note_id: noteId, member_id: memberId });
+    if (error && error.code !== "23505") throw new Error(error.message);
+    return true;
+  }
+  const db = await readLocal();
+  db.candles = db.candles || [];
+  const i = db.candles.findIndex((c) => c.note_id === noteId && c.member_id === memberId);
+  if (i >= 0) db.candles.splice(i, 1);
+  else db.candles.push({ note_id: noteId, member_id: memberId });
+  await writeLocal(db);
+  return i < 0;
 }
 
 export async function getNoteById(id: string): Promise<Note | null> {
@@ -445,7 +530,7 @@ export async function getNoteById(id: string): Promise<Note | null> {
   }
   const db = await readLocal();
   const n = (db.notes || []).find((x) => x.id === id);
-  return n ? { ...n, post_id: n.post_id ?? null } : null;
+  return n ? { ...n, post_id: n.post_id ?? null, parent_id: n.parent_id ?? null } : null;
 }
 
 export async function setNoteStatus(id: string, status: NoteStatus): Promise<void> {
@@ -467,7 +552,8 @@ export async function deleteNote(id: string): Promise<void> {
     return;
   }
   const db = await readLocal();
-  db.notes = (db.notes || []).filter((x) => x.id !== id);
+  db.notes = (db.notes || []).filter((x) => x.id !== id && x.parent_id !== id);
+  db.candles = (db.candles || []).filter((c) => c.note_id !== id);
   await writeLocal(db);
 }
 
