@@ -12,6 +12,7 @@ import "./globals.css";
 import SiteHeader from "@/components/SiteHeader";
 import SiteFooter from "@/components/SiteFooter";
 import ScrollEffects from "@/components/ScrollEffects";
+import { RainyWindow } from "@/components/Hero";
 import { site } from "@/lib/site";
 
 export const metadata: Metadata = {
@@ -41,6 +42,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           Skip to content
         </a>
         <ScrollEffects />
+        <div className="site-ambient" aria-hidden="true">
+          <RainyWindow />
+        </div>
         <SiteHeader />
         <main id="main" tabIndex={-1}>
           {children}
