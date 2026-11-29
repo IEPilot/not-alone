@@ -10,14 +10,15 @@ export const metadata: Metadata = {
 export default function AboutPage() {
   return (
     <>
-      <section className="narrow page-head">
-        <p className="eyebrow">About</p>
-        <h1>A light left on</h1>
-        <p className="lede">Not Alone at Midnight began with a simple idea: no one should have to carry the hardest hours entirely by themselves.</p>
-      </section>
+      <section className="narrow notebook-wrap">
+        <article className="notebook">
+          <p className="notebook-date">About</p>
+          <h1>A light left on</h1>
+          <p className="notebook-lede">
+            Not Alone at Midnight began with a simple idea: no one should have to carry the hardest hours entirely by
+            themselves.
+          </p>
 
-      <section className="narrow" style={{ paddingBottom: "4rem" }}>
-        <div className="prose">
           <p>
             Some nights are heavier than others. Grief gets louder. Worry multiplies. A quiet house starts to feel like an
             echo. In those hours it can seem as if everyone else is asleep, or fine, or somewhere you are not.
@@ -57,12 +58,12 @@ export default function AboutPage() {
             dark street feels like.
           </p>
 
-          <p style={{ marginTop: "2.5rem" }}>
+          <p className="notebook-signoff">
             Thank you for being here.
             <br />
-            <span className="signature">Brian</span>
+            <span className="notebook-signature">Brian</span>
           </p>
-        </div>
+        </article>
       </section>
 
       <section className="section section--raised">

@@ -1516,3 +1516,114 @@ body.is-scrolled .site-header {
 .btn--small { padding: 0.4rem 1rem; font-size: 0.85rem; }
 .reply-form .status { font-size: 0.82rem; color: var(--ink); margin-top: 0.4rem; }
 .reply-form .notice--crisis { font-size: 0.85rem; margin-top: 0.5rem; }
+
+/* ---------- About page: a page from a spiral notebook ---------- */
+.notebook-wrap {
+  padding-top: clamp(3rem, 7vw, 5rem);
+  padding-bottom: 5rem;
+}
+.notebook {
+  --rule: 2rem;
+  --margin-x: 4.75rem;
+  position: relative;
+  color: var(--ink);
+  background-color: var(--paper);
+  background-image:
+    /* red margin line */
+    linear-gradient(90deg, transparent var(--margin-x), rgba(140, 48, 58, 0.55) var(--margin-x), rgba(140, 48, 58, 0.55) calc(var(--margin-x) + 1.5px), transparent calc(var(--margin-x) + 1.5px)),
+    /* blue-grey ruled lines */
+    repeating-linear-gradient(to bottom, transparent 0, transparent calc(var(--rule) - 1px), var(--paper-line) calc(var(--rule) - 1px), var(--paper-line) var(--rule));
+  /* lines sit just under each row of text, like writing on a ruled page */
+  background-position: 0 0, 0 calc(var(--rule) * 2 - 0.3rem);
+  background-repeat: no-repeat, repeat;
+  background-size: 100% 100%, 100% calc(100% - var(--rule) * 2);
+  padding: calc(var(--rule) * 2) clamp(1.25rem, 4vw, 3rem) calc(var(--rule) * 2) calc(var(--margin-x) + 1.4rem);
+  border-radius: 3px 6px 6px 3px;
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.55), inset 0 -1px 0 rgba(0, 0, 0, 0.15);
+  transform: rotate(-0.4deg);
+  font-size: 1.1rem;
+  line-height: var(--rule);
+}
+/* punched holes down the left edge, with the dark room showing through */
+.notebook::before {
+  content: "";
+  position: absolute;
+  top: calc(var(--rule) * 1.5);
+  bottom: calc(var(--rule) * 1.5);
+  left: 1.1rem;
+  width: 1.5rem;
+  background-image: radial-gradient(circle at 50% 50%, var(--bg) 0 0.42rem, rgba(0, 0, 0, 0.35) 0.42rem 0.52rem, transparent 0.53rem);
+  background-size: 1.5rem calc(var(--rule) * 2);
+  background-repeat: repeat-y;
+}
+/* every line of text sits on a rule */
+.notebook > * {
+  margin: 0 0 var(--rule);
+  max-width: 64ch;
+}
+.notebook .notebook-date {
+  font-family: "Caveat", "Segoe Script", cursive;
+  font-size: 1.5rem;
+  font-weight: 600;
+  color: var(--paper-red);
+  text-align: right;
+  margin-bottom: 0;
+  max-width: none;
+}
+.notebook h1,
+.notebook h2 {
+  font-family: "Caveat", "Segoe Script", cursive;
+  font-weight: 700;
+  color: var(--ink);
+  letter-spacing: 0;
+}
+.notebook h1 {
+  font-size: clamp(2.6rem, 6vw, 3.4rem);
+  line-height: calc(var(--rule) * 2);
+  margin-bottom: 0;
+}
+.notebook h2 {
+  font-size: 2.1rem;
+  line-height: calc(var(--rule) * 2);
+  margin: var(--rule) 0 0;
+  text-decoration: underline;
+  text-decoration-color: rgba(140, 48, 58, 0.55);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.35rem;
+}
+.notebook .notebook-lede {
+  font-size: 1.2rem;
+  font-weight: 700;
+  color: var(--ink-soft);
+}
+.notebook p,
+.notebook li { color: var(--ink); }
+.notebook strong { color: var(--ink); font-weight: 800; }
+.notebook ul { padding-left: 1.4rem; }
+.notebook li { margin: 0; }
+.notebook li::marker { color: var(--paper-red); }
+.notebook a {
+  color: var(--paper-red);
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 0.2rem;
+}
+.notebook-signoff { margin-top: var(--rule); }
+.notebook-signature {
+  display: inline-block;
+  font-family: "Homemade Apple", "Caveat", cursive;
+  font-size: 1.9rem;
+  line-height: calc(var(--rule) * 2);
+  color: #1f3a6e;
+  transform: rotate(-3deg);
+}
+@media (max-width: 600px) {
+  .notebook {
+    --margin-x: 2.9rem;
+    font-size: 1.02rem;
+    transform: none;
+    padding-left: calc(var(--margin-x) + 0.9rem);
+  }
+  .notebook::before { left: 0.55rem; width: 1.2rem; background-size: 1.2rem calc(var(--rule) * 2); }
+  .notebook h2 { font-size: 1.85rem; }
+}
