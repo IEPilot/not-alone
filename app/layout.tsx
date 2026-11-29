@@ -1,11 +1,12 @@
-import "@fontsource/nunito/400.css";
-import "@fontsource/nunito/400-italic.css";
-import "@fontsource/nunito/600.css";
-import "@fontsource/nunito/700.css";
-import "@fontsource/nunito/800.css";
+import "@fontsource/inter/400.css";
+import "@fontsource/inter/400-italic.css";
+import "@fontsource/inter/600.css";
+import "@fontsource/inter/700.css";
+import "@fontsource/inter/800.css";
 import "@fontsource/caveat/600.css";
 import "@fontsource/caveat/700.css";
 import "@fontsource/homemade-apple/400.css";
+import "@fontsource/reenie-beanie/400.css";
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import SiteHeader from "@/components/SiteHeader";
