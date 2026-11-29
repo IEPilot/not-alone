@@ -1627,3 +1627,41 @@ body.is-scrolled .site-header {
   .notebook::before { left: 0.55rem; width: 1.2rem; background-size: 1.2rem calc(var(--rule) * 2); }
   .notebook h2 { font-size: 1.85rem; }
 }
+
+/* About: the same amber lamplight as the home page, glowing around the notebook */
+.about-scene {
+  position: relative;
+  overflow-x: clip;
+}
+.about-ambient {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background: radial-gradient(ellipse 70% 45% at 50% 18%, rgba(240, 189, 107, 0.09), transparent 70%);
+}
+.about-ambient .bokeh-1 { left: 66%; top: 1%; width: 420px; height: 420px; filter: blur(14px); opacity: 0.75; }
+.about-ambient .bokeh-2 { left: 4%; top: 22%; width: 180px; height: 180px; filter: blur(4px); }
+.about-ambient .bokeh-3 { left: 84%; top: 48%; width: 140px; height: 140px; filter: blur(3px); }
+.about-ambient .bokeh-4 { left: 10%; top: 70%; width: 100px; height: 100px; }
+.about-ambient .drip { opacity: 0.6; }
+.about-ambient .window-warmth {
+  height: 420px;
+  background: linear-gradient(180deg, rgba(240, 189, 107, 0) 0%, rgba(240, 189, 107, 0.08) 55%, rgba(240, 189, 107, 0) 100%);
+}
+.about-scene .notebook-wrap { position: relative; z-index: 1; }
+/* lamplight falling across the page from the top right */
+.notebook::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  border-radius: inherit;
+  background: radial-gradient(ellipse 85% 55% at 88% 0%, rgba(240, 189, 107, 0.22), rgba(240, 189, 107, 0.06) 55%, transparent 80%);
+  mix-blend-mode: soft-light;
+}
+.notebook { box-shadow: 0 18px 40px rgba(0, 0, 0, 0.55), 0 0 90px -20px rgba(240, 189, 107, 0.35), inset 0 -1px 0 rgba(0, 0, 0, 0.15); }
+@media (max-width: 600px) {
+  .about-ambient .bokeh-1 { left: 45%; top: 0; width: 300px; height: 300px; }
+  .about-ambient .bokeh-2 { left: -10%; }
+}
