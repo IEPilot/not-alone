@@ -1611,8 +1611,8 @@ body.is-scrolled .site-header {
 .notebook-signoff { margin-top: var(--rule); }
 .notebook-signature {
   display: inline-block;
-  font-family: "Homemade Apple", "Caveat", cursive;
-  font-size: 1.9rem;
+  font-family: "Reenie Beanie", "Caveat", cursive;
+  font-size: 3.2rem;
   line-height: calc(var(--rule) * 2);
   color: #1f3a6e;
   transform: rotate(-3deg);
