@@ -1,7 +1,11 @@
 // Builds the book PDF on request from the chapters stored in the database,
 // so the full text never lives in the public code repository.
 import "server-only";
-import PDFDocument from "pdfkit";
+import PDFDocument, { registerStdFonts } from "pdfkit";
+// pdfkit opens every document with its built-in Helvetica font, which it normally loads from a file
+// inside its own package folder. Vercel leaves that file out of the deployed function, so importing it
+// here makes sure it ships with the site and the book download keeps working.
+import Helvetica from "pdfkit/standard-fonts/Helvetica";
 import path from "path";
 import { book, site } from "@/lib/site";
 import type { BookChapter } from "@/lib/store";
@@ -31,6 +35,8 @@ const font = (r: Run) => (r.bold ? (r.italic ? "BoldItalic" : "Bold") : r.italic
 
 // The opening note ("chapter-00-...") is printed before the numbered chapters, without a number.
 const isOpeningNote = (slug: string) => slug.startsWith("chapter-00-");
+
+registerStdFonts(Helvetica);
 
 export function buildBookPdf(chapters: BookChapter[]): Promise<Buffer> {
   return new Promise((resolve, reject) => {
