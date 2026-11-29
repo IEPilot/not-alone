@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import Newsletter from "@/components/Newsletter";
+import { RainyWindow } from "@/components/Hero";
 
 export const metadata: Metadata = {
   title: "About",
@@ -10,6 +11,10 @@ export const metadata: Metadata = {
 export default function AboutPage() {
   return (
     <>
+      <div className="about-scene">
+        <div className="about-ambient" aria-hidden="true">
+          <RainyWindow />
+        </div>
       <section className="narrow notebook-wrap">
         <article className="notebook">
           <p className="notebook-date">About</p>
@@ -65,6 +70,7 @@ export default function AboutPage() {
           </p>
         </article>
       </section>
+      </div>
 
       <section className="section section--raised">
         <div className="container newsletter">
