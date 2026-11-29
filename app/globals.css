@@ -1676,3 +1676,31 @@ body.is-scrolled .site-header {
 @media (prefers-reduced-transparency: reduce) {
   .site-ambient .bokeh { filter: none; }
 }
+
+/* ---------- Lamps coming on ----------
+   When someone lands, the room starts dark and the amber lamps come on softly, one after another.
+   The header and footer stay put between pages, so this plays on arrival, not on every click. */
+@keyframes lamp-on {
+  0% { opacity: 0; transform: scale(0.82); }
+  55% { opacity: 0.35; }
+  65% { opacity: 0.15; }   /* a small flicker, like a bulb catching */
+}
+@keyframes warmth-on {
+  from { opacity: 0; }
+}
+.bokeh {
+  animation: lamp-on 1.8s ease-out both;
+}
+.bokeh-1 { animation-delay: 0.8s; }
+.bokeh-2 { animation-delay: 1.4s; }
+.bokeh-3 { animation-delay: 1.9s; }
+.bokeh-4 { animation-delay: 2.3s; }
+.window-warmth,
+.site-ambient {
+  animation: warmth-on 2.4s ease-out 0.5s both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .bokeh,
+  .window-warmth,
+  .site-ambient { animation: none; }
+}
