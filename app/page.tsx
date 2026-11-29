@@ -39,23 +39,6 @@ export default async function Home() {
         </div>
       </section>
 
-      <section className="section" aria-labelledby="welcome-title">
-        <div className="narrow">
-          <p className="eyebrow">Before anything else</p>
-          <h2 id="welcome-title">If you found your way here tonight, I am glad.</h2>
-          <div className="prose">
-            <p>
-              Maybe someone you love is gone. Maybe the house is quiet in a way it never used to be. Maybe your mind will
-              not stop, or the holidays are pressing on a place that is already sore.
-            </p>
-            <p>
-              I will not offer you quick fixes or bright slogans. What I can offer is company: honest words written for the
-              hours when the world goes still, and a steady reminder that other lights are on, too.
-            </p>
-          </div>
-        </div>
-      </section>
-
       <section className="section section--raised" aria-labelledby="featured-title">
         <div className="container">
           <div className="section-head">
