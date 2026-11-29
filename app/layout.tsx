@@ -12,6 +12,7 @@ import "./globals.css";
 import SiteHeader from "@/components/SiteHeader";
 import SiteFooter from "@/components/SiteFooter";
 import ScrollEffects from "@/components/ScrollEffects";
+import WelcomeNote from "@/components/WelcomeNote";
 import { RainyWindow } from "@/components/Hero";
 import { site } from "@/lib/site";
 
@@ -50,6 +51,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           {children}
         </main>
         <SiteFooter />
+        <WelcomeNote author={site.author} />
       </body>
     </html>
   );

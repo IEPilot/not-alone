@@ -1704,3 +1704,102 @@ body.is-scrolled .site-header {
   .window-warmth,
   .site-ambient { animation: none; }
 }
+
+/* ---------- "Before anything else": the welcome note that rises in after arrival ---------- */
+@keyframes welcome-dim { from { opacity: 0; } }
+@keyframes welcome-rise {
+  from { opacity: 0; transform: translateY(28px) rotate(-1.6deg); }
+  to { opacity: 1; transform: translateY(0) rotate(-0.6deg); }
+}
+.welcome-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: flex;
+  padding: 1rem;
+  background: rgba(6, 8, 11, 0.62);
+  animation: welcome-dim 0.7s ease-out both;
+  overflow-y: auto;
+}
+.welcome-backdrop.is-leaving { opacity: 0; transition: opacity 0.35s ease; }
+.welcome-note {
+  --rule: 1.9rem;
+  position: relative;
+  width: min(100%, 540px);
+  margin: auto; /* centred, but scrolls from the top if taller than the screen */
+  color: var(--ink);
+  background-color: var(--paper);
+  background-image:
+    linear-gradient(90deg, transparent 2.6rem, rgba(140, 48, 58, 0.5) 2.6rem, rgba(140, 48, 58, 0.5) calc(2.6rem + 1.5px), transparent calc(2.6rem + 1.5px)),
+    repeating-linear-gradient(to bottom, transparent 0, transparent calc(var(--rule) - 1px), var(--paper-line) calc(var(--rule) - 1px), var(--paper-line) var(--rule)),
+    radial-gradient(ellipse 80% 50% at 90% 0%, rgba(240, 189, 107, 0.22), transparent 75%);
+  background-position: 0 0, 0 calc(var(--rule) * 2 - 0.3rem), 0 0;
+  padding: calc(var(--rule) * 1.5) clamp(1.2rem, 4vw, 2.2rem) calc(var(--rule) * 1.2) 3.6rem;
+  border-radius: 4px;
+  box-shadow: 0 30px 70px rgba(0, 0, 0, 0.6), 0 0 90px -20px rgba(240, 189, 107, 0.45);
+  line-height: var(--rule);
+  animation: welcome-rise 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) 0.15s both;
+}
+.welcome-eyebrow {
+  font-family: "Caveat", "Segoe Script", cursive;
+  font-size: 1.45rem;
+  font-weight: 700;
+  color: var(--paper-red);
+  margin: 0;
+}
+.welcome-note h2 {
+  font-family: "Caveat", "Segoe Script", cursive;
+  font-weight: 700;
+  font-size: clamp(1.9rem, 5vw, 2.4rem);
+  line-height: calc(var(--rule) * 1.2);
+  color: var(--ink);
+  letter-spacing: 0;
+  margin: 0.2rem 0 var(--rule);
+}
+.welcome-note p:not(.welcome-eyebrow) {
+  font-size: 1.02rem;
+  color: var(--ink);
+  margin: 0 0 var(--rule);
+}
+.welcome-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+.welcome-sign {
+  font-family: "Reenie Beanie", "Caveat", cursive;
+  font-size: 2.6rem;
+  line-height: 1;
+  color: #1f3a6e;
+  transform: rotate(-3deg);
+}
+.welcome-close {
+  position: absolute;
+  top: 0.4rem;
+  right: 0.6rem;
+  width: 2.4rem;
+  height: 2.4rem;
+  border: 0;
+  background: transparent;
+  color: var(--ink-soft);
+  font-size: 1.8rem;
+  line-height: 1;
+  cursor: pointer;
+  border-radius: 50%;
+}
+.welcome-close:hover { background: rgba(22, 27, 34, 0.1); color: var(--ink); }
+@media (max-width: 600px) {
+  .welcome-note { --rule: 1.6rem; padding-left: 3.1rem; background-position: 0 0, 0 calc(var(--rule) * 2 - 0.25rem), 0 0; }
+  .welcome-note { background-image:
+    linear-gradient(90deg, transparent 2.2rem, rgba(140, 48, 58, 0.5) 2.2rem, rgba(140, 48, 58, 0.5) calc(2.2rem + 1.5px), transparent calc(2.2rem + 1.5px)),
+    repeating-linear-gradient(to bottom, transparent 0, transparent calc(var(--rule) - 1px), var(--paper-line) calc(var(--rule) - 1px), var(--paper-line) var(--rule)),
+    radial-gradient(ellipse 80% 50% at 90% 0%, rgba(240, 189, 107, 0.22), transparent 75%); }
+  .welcome-note p:not(.welcome-eyebrow) { font-size: 0.93rem; }
+  .welcome-note h2 { font-size: 1.75rem; }
+  .welcome-sign { font-size: 2.2rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .welcome-backdrop,
+  .welcome-note { animation: none; }
+}
