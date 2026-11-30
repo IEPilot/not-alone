@@ -6,20 +6,13 @@ import { findPurchaseBySession } from "@/lib/store";
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Thank you", robots: { index: false, follow: false } };
 
-export default async function ThanksPage({ searchParams }: { searchParams: { k?: string; s?: string } }) {
-  // New flow: Stripe sends the buyer here with their own checkout id. Old flow: the shared ?k= key.
-  const legacyKey = process.env.BOOK_DOWNLOAD_KEY || "";
-  const legacyOk = Boolean(legacyKey) && searchParams.k === legacyKey;
+export default async function ThanksPage({ searchParams }: { searchParams: { s?: string } }) {
+  // Stripe sends each buyer here with their own checkout id.
   const sessionId = searchParams.s || "";
-  if (!legacyOk && !sessionId) notFound();
+  if (!/^cs_(live|test)_[A-Za-z0-9]+$/.test(sessionId)) notFound();
 
-  const purchase = !legacyOk && sessionId ? await findPurchaseBySession(sessionId) : null;
-  const downloadHref = legacyOk
-    ? `/book/download?k=${encodeURIComponent(legacyKey)}`
-    : purchase
-      ? `/book/download?t=${encodeURIComponent(purchase.token)}`
-      : null;
-  if (!legacyOk && !purchase && !/^cs_(live|test)_[A-Za-z0-9]+$/.test(sessionId)) notFound();
+  const purchase = await findPurchaseBySession(sessionId);
+  const downloadHref = purchase ? `/book/download?t=${encodeURIComponent(purchase.token)}` : null;
 
   return (
     <section className="section">

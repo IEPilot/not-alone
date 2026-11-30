@@ -43,10 +43,10 @@ To try the admin area locally:
    - `SUPABASE_SERVICE_ROLE_KEY`
    - `ADMIN_PASSWORD`
    - `SESSION_SECRET`
-   - `BOOK_DOWNLOAD_KEY` (a long random string; it is the private key in the link buyers get after paying)
+   - `STRIPE_WEBHOOK_SECRET` (the signing secret of a Stripe webhook for `checkout.session.completed` pointing at `/api/stripe/webhook`; each buyer is emailed their own private download link)
 4. Click **Deploy**.
 5. In Stripe, set the book's Payment Link to redirect after payment to
-   `https://yourdomain.com/book/thanks?k=YOUR_BOOK_DOWNLOAD_KEY` (the same value as above).
+   `https://yourdomain.com/book/thanks?s={CHECKOUT_SESSION_ID}`.
 
 ### 3. Load the starter articles
 On your computer, with the same Supabase values set in your terminal, run `npm run seed`.
