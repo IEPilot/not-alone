@@ -45,7 +45,10 @@ export async function POST(req: NextRequest) {
   const session = event.data?.object;
   // This Stripe account also sells other products, so only act on this book's checkouts.
   if (!session || session.metadata?.site !== "not-alone-at-midnight") return NextResponse.json({ received: true });
-  if (session.payment_status !== "paid") return NextResponse.json({ received: true });
+  // "no_payment_required" covers 100%-off codes (gifts, review copies, tests).
+  if (session.payment_status !== "paid" && session.payment_status !== "no_payment_required") {
+    return NextResponse.json({ received: true });
+  }
 
   const email: string | undefined = session.customer_details?.email || session.customer_email || undefined;
   if (!email) {
