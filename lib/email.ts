@@ -50,7 +50,8 @@ ${site.name}`;
     <p>${site.author}</p>
   </div>
 </div>`;
-  await send({ to: email, subject: `Welcome to ${site.name}`, html, text });
+  // Replies go to Brian's inbox; the sending address cannot receive mail.
+  await send({ to: email, subject: `Welcome to ${site.name}`, html, text, replyTo: process.env.CONTACT_TO_EMAIL || undefined });
 }
 
 export async function notifyContact(m: { name: string; email: string; message: string }) {
@@ -66,6 +67,20 @@ export async function notifyContact(m: { name: string; email: string; message: s
   });
 }
 
+// Lets Brian know when the safety check holds back a note, reply, or comment because it sounds like a crisis.
+// Held words never appear on the site, so without this nobody would see them.
+export async function notifyHeldNote(n: { kind: "note" | "reply" | "comment"; username: string; body: string }) {
+  const to = process.env.CONTACT_TO_EMAIL;
+  if (!to) return;
+  const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]!));
+  const admin = `${site.url}/admin#notes`;
+  await send({
+    to,
+    subject: `A ${n.kind} was held back on ${site.name}`,
+    text: `The safety check held back a ${n.kind} from ${n.username} because it may mean they are in crisis. They were shown the 988 and crisis text line numbers.\n\nWhat they wrote:\n${n.body}\n\nReview it in admin: ${admin}`,
+    html: `<p>The safety check held back a ${n.kind} from <strong>${esc(n.username)}</strong> because it may mean they are in crisis. They were shown the 988 and crisis text line numbers.</p><p><strong>What they wrote:</strong></p><p style="white-space:pre-wrap">${esc(n.body)}</p><p><a href="${admin}">Review it in admin</a></p>`,
+  });
+}
 
 // Sends a buyer their private download link. Returns true only when Resend accepted the email,
 // so the Stripe webhook can ask Stripe to try again if it did not.

@@ -7,6 +7,7 @@ import { checkNote, checkUsername } from "@/lib/moderation";
 import { currentMemberId, endMemberSession, hashPassword, startMemberSession, verifyPassword } from "@/lib/members";
 import { addNote, createMember, deleteNote, getNoteById, toggleCandle, getMemberById, getMemberByUsername, getPostById, reportNote, setNoteStatus, storageIsWritable } from "@/lib/store";
 import { tooMany } from "@/lib/rateLimit";
+import { notifyHeldNote } from "@/lib/email";
 import { safeNext } from "@/lib/safeNext";
 
 export type FormState = { kind: "ok" | "error" | "crisis"; text: string } | null;
@@ -91,7 +92,10 @@ export async function postNote(_prev: FormState, formData: FormData): Promise<Fo
   await addNote({ body, place, member_id: member.id, show_name: !anonymous, status });
   revalidatePath("/notes");
 
-  if (status === "pending") return { kind: "crisis", text: CRISIS_TEXT };
+  if (status === "pending") {
+    await notifyHeldNote({ kind: "note", username: member.username, body });
+    return { kind: "crisis", text: CRISIS_TEXT };
+  }
   return { kind: "ok", text: "Your note is on the wall. Thank you for leaving a light on." };
 }
 
@@ -121,7 +125,10 @@ export async function postComment(_prev: FormState, formData: FormData): Promise
   await addNote({ body, place: "", member_id: member.id, show_name: !anonymous, status, post_id: post.id });
   revalidatePath(`/blog/${post.slug}`);
 
-  if (status === "pending") return { kind: "crisis", text: CRISIS_TEXT };
+  if (status === "pending") {
+    await notifyHeldNote({ kind: "comment", username: member.username, body });
+    return { kind: "crisis", text: CRISIS_TEXT };
+  }
   return { kind: "ok", text: "Your comment is up. Thank you for adding your voice." };
 }
 
@@ -175,7 +182,10 @@ export async function postReply(_prev: FormState, formData: FormData): Promise<F
   await addNote({ body, place: "", member_id: member.id, show_name: !anonymous, status, parent_id: parent.id });
   revalidatePath("/notes");
 
-  if (status === "pending") return { kind: "crisis", text: CRISIS_TEXT };
+  if (status === "pending") {
+    await notifyHeldNote({ kind: "reply", username: member.username, body });
+    return { kind: "crisis", text: CRISIS_TEXT };
+  }
   return { kind: "ok", text: "Your reply is up." };
 }
 
