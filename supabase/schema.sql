@@ -109,3 +109,17 @@ create table if not exists public.nam_note_candles (
   primary key (note_id, member_id)
 );
 alter table public.nam_note_candles enable row level security;
+
+-- Paid copies of the book. The Stripe webhook adds a row for each completed checkout;
+-- each buyer's private download link uses their own token.
+create table if not exists public.nam_book_purchases (
+  id uuid primary key default gen_random_uuid(),
+  stripe_session_id text not null unique,
+  email text not null,
+  token text not null unique,
+  emailed_at timestamptz,
+  download_count integer not null default 0,
+  last_downloaded_at timestamptz,
+  created_at timestamptz not null default now()
+);
+alter table public.nam_book_purchases enable row level security;

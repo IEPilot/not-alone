@@ -5,7 +5,7 @@ import "server-only";
 import { createClient, SupabaseClient } from "@supabase/supabase-js";
 import { promises as fs } from "fs";
 import path from "path";
-import { randomUUID } from "crypto";
+import { randomUUID, randomBytes } from "crypto";
 // @ts-ignore - plain JS module shared with the seed script
 import { seedPosts } from "@/content/seed-posts.mjs";
 
@@ -74,7 +74,20 @@ export type BookChapter = {
   updated_at: string;
 };
 
+// A paid copy of the book. Each buyer gets their own private download token, emailed to them.
+export type BookPurchase = {
+  id: string;
+  stripe_session_id: string;
+  email: string;
+  token: string;
+  emailed_at: string | null;
+  download_count: number;
+  last_downloaded_at: string | null;
+  created_at: string;
+};
+
 type LocalDb = {
+  purchases?: BookPurchase[];
   posts: Post[];
   subscribers: Subscriber[];
   messages: Message[];
@@ -265,6 +278,105 @@ export async function deletePost(id: string): Promise<void> {
   const db = await readLocal();
   db.posts = db.posts.filter((p) => p.id !== id);
   await writeLocal(db);
+}
+
+/* ------------------------------ book purchases ----------------------------- */
+
+const newPurchaseToken = () => randomBytes(32).toString("base64url");
+const TOKEN_RE = /^[A-Za-z0-9_-]{32,64}$/;
+
+// Records a paid checkout once. Stripe can send the same event more than once, so this is safe to repeat.
+export async function recordPurchase(sessionId: string, email: string): Promise<BookPurchase> {
+  const clean = email.trim().toLowerCase();
+  if (hasSupabase) {
+    const existing = await sb().from("nam_book_purchases").select("*").eq("stripe_session_id", sessionId).maybeSingle();
+    if (existing.error) throw new Error(existing.error.message);
+    if (existing.data) return existing.data as BookPurchase;
+    const { data, error } = await sb()
+      .from("nam_book_purchases")
+      .insert({ stripe_session_id: sessionId, email: clean, token: newPurchaseToken() })
+      .select("*")
+      .single();
+    if (error) {
+      // A second delivery of the same event may have inserted it a moment ago.
+      const again = await sb().from("nam_book_purchases").select("*").eq("stripe_session_id", sessionId).maybeSingle();
+      if (again.data) return again.data as BookPurchase;
+      throw new Error(error.message);
+    }
+    return data as BookPurchase;
+  }
+  const db = await readLocal();
+  db.purchases = db.purchases || [];
+  const found = db.purchases.find((p) => p.stripe_session_id === sessionId);
+  if (found) return found;
+  const row: BookPurchase = {
+    id: randomUUID(),
+    stripe_session_id: sessionId,
+    email: clean,
+    token: newPurchaseToken(),
+    emailed_at: null,
+    download_count: 0,
+    last_downloaded_at: null,
+    created_at: new Date().toISOString(),
+  };
+  db.purchases.push(row);
+  await writeLocal(db);
+  return row;
+}
+
+export async function markPurchaseEmailed(sessionId: string): Promise<void> {
+  const now = new Date().toISOString();
+  if (hasSupabase) {
+    const { error } = await sb().from("nam_book_purchases").update({ emailed_at: now }).eq("stripe_session_id", sessionId);
+    if (error) throw new Error(error.message);
+    return;
+  }
+  const db = await readLocal();
+  const row = (db.purchases || []).find((p) => p.stripe_session_id === sessionId);
+  if (row) {
+    row.emailed_at = now;
+    await writeLocal(db);
+  }
+}
+
+export async function findPurchaseByToken(token: string): Promise<BookPurchase | null> {
+  if (!TOKEN_RE.test(token)) return null;
+  if (hasSupabase) {
+    const { data, error } = await sb().from("nam_book_purchases").select("*").eq("token", token).maybeSingle();
+    if (error) throw new Error(error.message);
+    return (data as BookPurchase) || null;
+  }
+  const db = await readLocal();
+  return (db.purchases || []).find((p) => p.token === token) || null;
+}
+
+export async function findPurchaseBySession(sessionId: string): Promise<BookPurchase | null> {
+  if (!/^cs_(live|test)_[A-Za-z0-9]+$/.test(sessionId)) return null;
+  if (hasSupabase) {
+    const { data, error } = await sb().from("nam_book_purchases").select("*").eq("stripe_session_id", sessionId).maybeSingle();
+    if (error) throw new Error(error.message);
+    return (data as BookPurchase) || null;
+  }
+  const db = await readLocal();
+  return (db.purchases || []).find((p) => p.stripe_session_id === sessionId) || null;
+}
+
+export async function noteDownload(purchase: BookPurchase): Promise<void> {
+  const now = new Date().toISOString();
+  if (hasSupabase) {
+    await sb()
+      .from("nam_book_purchases")
+      .update({ download_count: purchase.download_count + 1, last_downloaded_at: now })
+      .eq("id", purchase.id);
+    return;
+  }
+  const db = await readLocal();
+  const row = (db.purchases || []).find((p) => p.id === purchase.id);
+  if (row) {
+    row.download_count += 1;
+    row.last_downloaded_at = now;
+    await writeLocal(db);
+  }
 }
 
 /* ------------------------------- subscribers ------------------------------ */
