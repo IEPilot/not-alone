@@ -1,11 +1,14 @@
 import { marked } from "marked";
 import sanitizeHtml from "sanitize-html";
+import { extractSongs } from "./songs";
 
 marked.setOptions({ gfm: true, breaks: false });
 
 export function renderMarkdown(md: string): string {
-  const html = marked.parse(md, { async: false }) as string;
-  return sanitizeHtml(html, {
+  // A song link on its own line becomes a player (see lib/songs.ts). Players are added after sanitizing.
+  const songs = extractSongs(md);
+  const html = marked.parse(songs.md, { async: false }) as string;
+  const clean = sanitizeHtml(html, {
     allowedTags: [
       "h2", "h3", "h4", "p", "br", "strong", "em", "b", "i", "ul", "ol", "li",
       "blockquote", "hr", "a", "code", "pre", "img",
@@ -26,6 +29,7 @@ export function renderMarkdown(md: string): string {
       }),
     },
   });
+  return songs.restore(clean);
 }
 
 export function readingMinutes(md: string): number {

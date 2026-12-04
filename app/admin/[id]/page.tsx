@@ -4,6 +4,7 @@ import { isAdmin } from "@/lib/auth";
 import { getPostById } from "@/lib/store";
 import { categories } from "@/lib/site";
 import { savePostAction } from "../actions";
+import SongUploader from "@/components/SongUploader";
 
 export const dynamic = "force-dynamic";
 
@@ -75,8 +76,9 @@ export default async function EditPost({
           <p className="form-note">
             Markdown: <span className="mono">## Heading</span>, <span className="mono">**bold**</span>,{" "}
             <span className="mono">*italic*</span>, <span className="mono">&gt; quote</span>,{" "}
-            <span className="mono">- list item</span>, <span className="mono">---</span> for a small amber pause.
+            <span className="mono">- list item</span>, <span className="mono">---</span> for a small amber pause. A song link on its own line becomes a player.
           </p>
+          <SongUploader targetId="body" />
         </div>
 
         <div className="field">

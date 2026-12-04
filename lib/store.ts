@@ -771,3 +771,42 @@ export function storageIsWritable(): boolean {
   // On Vercel the filesystem is read-only, so the local backend cannot persist there.
   return hasSupabase || !process.env.VERCEL;
 }
+
+/* ------------------------------ song uploads ------------------------------ */
+// Songs for blog posts. In production they go to a public Supabase Storage bucket, uploaded straight
+// from the browser (song files are bigger than a Vercel request allows). Locally they go to public/uploads/songs.
+
+const SONG_BUCKET = "blog-songs";
+export const SONG_MAX_BYTES = 50 * 1024 * 1024;
+
+let songBucketReady = false;
+async function ensureSongBucket() {
+  if (songBucketReady) return;
+  const { data } = await sb().storage.getBucket(SONG_BUCKET);
+  if (!data) {
+    const { error } = await sb().storage.createBucket(SONG_BUCKET, { public: true, fileSizeLimit: SONG_MAX_BYTES });
+    if (error && !/exist/i.test(error.message)) throw error;
+  }
+  songBucketReady = true;
+}
+
+export async function prepareSongUpload(fileName: string): Promise<{ uploadUrl: string; publicUrl: string }> {
+  if (hasSupabase) {
+    await ensureSongBucket();
+    const { data, error } = await sb().storage.from(SONG_BUCKET).createSignedUploadUrl(fileName);
+    if (error || !data) throw error || new Error("Could not prepare the upload.");
+    const publicUrl = sb().storage.from(SONG_BUCKET).getPublicUrl(fileName).data.publicUrl;
+    return { uploadUrl: data.signedUrl, publicUrl };
+  }
+  return {
+    uploadUrl: `/api/admin/songs?file=${encodeURIComponent(fileName)}`,
+    publicUrl: `/uploads/songs/${encodeURIComponent(fileName)}`,
+  };
+}
+
+export async function saveLocalSong(fileName: string, bytes: ArrayBuffer): Promise<void> {
+  if (hasSupabase) throw new Error("Local song storage is only used in development.");
+  const dir = path.join(process.cwd(), "public", "uploads", "songs");
+  await fs.mkdir(dir, { recursive: true });
+  await fs.writeFile(path.join(dir, path.basename(fileName)), Buffer.from(bytes));
+}

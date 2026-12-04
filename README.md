@@ -5,7 +5,7 @@ Built with Next.js 14, Supabase, and Vercel.
 
 ## What is functional
 
-- **Blog publishing**: write, save drafts, publish, unpublish, and delete posts at `/admin`. Posts use Markdown.
+- **Blog publishing**: write, save drafts, publish, unpublish, and delete posts at `/admin`. Posts use Markdown, and can include songs (see below).
 - **Newsletter signup**: forms on the home, blog, article, book, and about pages. Stores emails, ignores duplicates, supports one-click unsubscribe, and has a CSV export in admin.
 - **Book landing page**: `/book`, with a "notify me" list tracked separately (the `source` column on each subscriber).
 - **Contact form**: messages are saved and appear in admin.
@@ -62,6 +62,35 @@ to new subscribers and get contact messages in your inbox. Without them the site
 - `content/seed-posts.mjs`: the starter articles (or edit them in `/admin` after seeding).
 - `app/about/page.tsx`: the About page. Please replace it with your own story.
 - `app/resources/page.tsx`: the resource list. Please confirm phone numbers and links before launch.
+
+## Putting a song in a blog post (step by step)
+
+A song link on a line by itself turns into a player on the published post.
+
+**A song from Spotify, YouTube, SoundCloud, or Apple Music**
+1. Find the song in the app or website and choose **Share > Copy link**.
+2. In `/admin`, open the post and paste the link on its own line, with an empty line above and below.
+3. Optional: give it a name by writing `[Song name](the link)` instead of the bare link.
+4. Click **Publish** (or **Save as draft** and preview it).
+
+Example article text:
+
+```
+Some nights I need a song more than advice.
+
+[Hallelujah](https://www.youtube.com/watch?v=y8AWFf7EAc4)
+
+This is the one I play on repeat.
+```
+
+**Your own song file (.mp3, .m4a, .wav)**
+1. In the post editor, find the **Add a song** box under the article.
+2. Click in the article where the song should go.
+3. Click **Choose File**, pick the song, then click **Upload song**.
+4. A line like `[My Song](https://...mp3)` appears in the article. Click **Publish**.
+
+Uploaded songs are stored in a public Supabase Storage bucket called `blog-songs`, which the site creates the
+first time you upload. Files can be up to 50 MB. A link inside a sentence stays an ordinary link.
 
 ## Security notes
 

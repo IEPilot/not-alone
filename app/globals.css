@@ -595,6 +595,61 @@ svg {
   color: var(--text-strong);
 }
 
+/* Songs in blog posts (see lib/songs.ts) */
+.prose .song {
+  margin: 2.2em 0;
+}
+.prose .song iframe {
+  display: block;
+  width: 100%;
+  border: 0;
+  border-radius: 12px;
+  background: var(--surface);
+}
+.prose .song--video iframe {
+  height: auto;
+  aspect-ratio: 16 / 9;
+}
+.prose .song--audio {
+  padding: 1rem 1.2rem;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--surface);
+}
+.prose .song audio {
+  display: block;
+  width: 100%;
+}
+.prose .song figcaption {
+  font-size: 0.95rem;
+  color: var(--text-strong);
+  margin: 0 0 0.6rem;
+}
+.prose .song--video figcaption {
+  margin: 0.6rem 0 0;
+}
+.song-tool {
+  margin-top: 1.2rem;
+  padding: 1rem 1.2rem;
+  border: 1px dashed var(--line);
+  border-radius: 14px;
+}
+.song-tool-title {
+  font-weight: 700;
+  margin-bottom: 0.4rem;
+}
+.song-tool-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.8rem;
+  align-items: center;
+  margin-top: 0.6rem;
+}
+.song-tool-row input[type="file"] {
+  flex: 1 1 14rem;
+  width: auto;
+}
+
 .page-head {
   padding-top: clamp(3.5rem, 8vw, 6rem);
   padding-bottom: clamp(1.5rem, 4vw, 2.5rem);
