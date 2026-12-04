@@ -1803,3 +1803,63 @@ body.is-scrolled .site-header {
   .welcome-backdrop,
   .welcome-note { animation: none; }
 }
+
+/* ---------- Rain on every page ----------
+   Thin streaks fall constantly, with a few slow beads sliding down the glass.
+   It floats above the page but ignores the mouse, so every link and button still works.
+   See components/SiteRain.tsx to switch between rain on the sides and rain everywhere. */
+.site-rain {
+  position: fixed;
+  inset: 0;
+  z-index: 5;            /* above the page, below the header and pop-ups */
+  pointer-events: none;
+  overflow: hidden;
+  animation: warmth-on 2.4s ease-out 0.3s both;
+}
+/* across the whole screen, keep it fainter in the middle where people read */
+.site-rain--full {
+  -webkit-mask-image: linear-gradient(90deg, #000 0%, rgba(0, 0, 0, 0.45) 30%, rgba(0, 0, 0, 0.45) 70%, #000 100%);
+  mask-image: linear-gradient(90deg, #000 0%, rgba(0, 0, 0, 0.45) 30%, rgba(0, 0, 0, 0.45) 70%, #000 100%);
+}
+.rain-drop {
+  position: absolute;
+  top: 0;
+  width: 1px;
+  border-radius: 1px;
+  background: linear-gradient(180deg, rgba(200, 215, 230, 0), rgba(200, 215, 230, 0.75));
+  transform: translate3d(0, -130px, 0) rotate(8deg);
+  animation: rain-fall linear infinite;
+  will-change: transform;
+}
+@keyframes rain-fall {
+  to { transform: translate3d(-14vh, 110vh, 0) rotate(8deg); }
+}
+.rain-bead {
+  position: absolute;
+  top: 0;
+  border-radius: 50% 50% 50% 50% / 40% 40% 60% 60%;
+  background: radial-gradient(circle at 35% 30%, rgba(255, 255, 255, 0.85), rgba(200, 215, 230, 0.25) 55%, rgba(200, 215, 230, 0) 72%);
+  box-shadow: 0 0 6px rgba(240, 189, 107, 0.18);
+  transform: translate3d(0, -20px, 0);
+  animation: bead-slide cubic-bezier(0.55, 0, 0.75, 1) infinite;
+  will-change: transform;
+}
+@keyframes bead-slide {
+  0% { transform: translate3d(0, -20px, 0); }
+  35% { transform: translate3d(0, 18vh, 0); }      /* pauses, the way a drop catches on glass */
+  45% { transform: translate3d(1px, 20vh, 0); }
+  100% { transform: translate3d(-2px, 105vh, 0); }
+}
+/* narrower bands and fewer streaks on phones, so text stays clear */
+@media (max-width: 700px) {
+  .site-rain--sides .rain-drop:nth-child(3n),
+  .site-rain--full .rain-drop:nth-child(2n) { display: none; }
+  .site-rain--sides { -webkit-mask-image: linear-gradient(90deg, #000 0%, transparent 9%, transparent 91%, #000 100%); mask-image: linear-gradient(90deg, #000 0%, transparent 9%, transparent 91%, #000 100%); }
+}
+/* anyone who asks their device for less motion gets no rain */
+@media (prefers-reduced-motion: reduce) {
+  .site-rain { display: none; }
+}
+@media print {
+  .site-rain { display: none; }
+}
