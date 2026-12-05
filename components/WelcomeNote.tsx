@@ -3,9 +3,8 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 
-// "Before anything else": a short note that rises into view a few moments after someone arrives.
-// Shown once per visit (per browser tab session), never on the admin pages.
-const SEEN_KEY = "nam_welcome_seen";
+// "Before anything else": a short note that rises into view a few moments after someone lands on the home page.
+// Shown every time the home page is opened. Not shown on any other page.
 const DELAY_MS = 2500;
 
 export default function WelcomeNote({ author }: { author: string }) {
@@ -16,27 +15,16 @@ export default function WelcomeNote({ author }: { author: string }) {
   const lastFocus = useRef<HTMLElement | null>(null);
 
   useEffect(() => {
-    if (pathname?.startsWith("/admin")) return;
-    let seen = false;
-    try {
-      seen = sessionStorage.getItem(SEEN_KEY) === "1";
-    } catch {
-      /* storage blocked: just show it */
+    if (pathname !== "/") {
+      setOpen(false); // leaving the home page closes it
+      return;
     }
-    if (seen) return;
     const t = window.setTimeout(() => {
       lastFocus.current = document.activeElement as HTMLElement | null;
       setOpen(true);
-      try {
-        sessionStorage.setItem(SEEN_KEY, "1");
-      } catch {
-        /* ignore */
-      }
     }, DELAY_MS);
     return () => window.clearTimeout(t);
-    // Only on first arrival, not on every page change.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [pathname]);
 
   const close = useCallback(() => {
     setLeaving(true);
