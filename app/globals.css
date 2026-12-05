@@ -1303,7 +1303,7 @@ body.is-scrolled .site-header {
   text-transform: lowercase;
 }
 .brand-tagline { font-size: 0.78rem; line-height: 1.5; margin-top: 0.15rem; }
-.hero-note { font-size: 1.6rem; line-height: 1.6; transform: rotate(-1.5deg); transform-origin: left center; }
+.hero-note { font-size: 1.6rem; line-height: 1.6; transform: none; }
 @media (max-width: 760px) { .hero-note { font-size: 1.3rem; } }
 @media (max-width: 420px) { .brand-tagline { font-size: 0.7rem; } }
 
