@@ -29,15 +29,19 @@ export function checkPassword(input: string): boolean {
   return safeEqual(input, real);
 }
 
-export function startSession() {
-  const expires = Date.now() + MAX_AGE * 1000;
+// "Keep me signed in" lasts 30 days, so the desktop dashboard does not ask for the password every day.
+const REMEMBER_AGE = 60 * 60 * 24 * 30;
+
+export function startSession(remember = false) {
+  const age = remember ? REMEMBER_AGE : MAX_AGE;
+  const expires = Date.now() + age * 1000;
   const payload = String(expires);
   cookies().set(COOKIE, `${payload}.${sign(payload)}`, {
     httpOnly: true,
     sameSite: "lax",
     secure: process.env.NODE_ENV === "production",
     path: "/",
-    maxAge: MAX_AGE,
+    maxAge: age,
   });
 }
 

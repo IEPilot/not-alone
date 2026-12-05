@@ -10,12 +10,15 @@ import { categories } from "@/lib/site";
 import { tooMany } from "@/lib/rateLimit";
 
 export async function login(formData: FormData) {
-  if (!adminConfigured()) redirect("/admin?error=setup");
-  if (tooMany("admin-login", 8, 15 * 60 * 1000)) redirect("/admin?error=wait");
+  // Only admin pages can be returned to after signing in.
+  const raw = String(formData.get("next") || "");
+  const next = raw === "/admin/dashboard" ? raw : "/admin";
+  if (!adminConfigured()) redirect(`${next}?error=setup`);
+  if (tooMany("admin-login", 8, 15 * 60 * 1000)) redirect(`${next}?error=wait`);
   const pw = String(formData.get("password") || "");
-  if (!checkPassword(pw)) redirect("/admin?error=bad");
-  startSession();
-  redirect("/admin");
+  if (!checkPassword(pw)) redirect(`${next}?error=bad`);
+  startSession(formData.get("remember") === "on");
+  redirect(next);
 }
 
 export async function logout() {
