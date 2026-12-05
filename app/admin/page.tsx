@@ -1,51 +1,20 @@
 import Link from "next/link";
-import { adminConfigured, isAdmin } from "@/lib/auth";
+import { isAdmin } from "@/lib/auth";
 import { backendName, listMembers, listMessages, listNotes, listPosts, listSubscribers } from "@/lib/store";
 import { formatDate } from "@/lib/markdown";
-import { deleteMessageAction, deletePostAction, login, logout, memberAction, noteAction, togglePublishAction } from "./actions";
+import { deleteMessageAction, deletePostAction, logout, memberAction, noteAction, togglePublishAction } from "./actions";
 import ConfirmButton from "@/components/ConfirmButton";
+import AdminLogin from "@/components/AdminLogin";
 
 export const dynamic = "force-dynamic";
 
-const errors: Record<string, string> = {
-  bad: "That password did not match.",
-  wait: "Too many attempts. Please wait a few minutes.",
-  setup: "Admin is not set up yet. Add ADMIN_PASSWORD and SESSION_SECRET to your environment variables.",
-};
 
 export default async function AdminPage({
   searchParams,
 }: {
   searchParams: { error?: string; deleted?: string; temp?: string; for?: string };
 }) {
-  if (!isAdmin()) {
-    return (
-      <div className="narrow" style={{ maxWidth: 480 }}>
-        <p className="eyebrow">Admin</p>
-        <h1>Sign in</h1>
-        {!adminConfigured() && (
-          <div className="notice">
-            Admin is not set up yet. Add <span className="mono">ADMIN_PASSWORD</span> and{" "}
-            <span className="mono">SESSION_SECRET</span> to your environment variables, then restart.
-          </div>
-        )}
-        {searchParams.error && errors[searchParams.error] && (
-          <div className="notice" role="alert" style={{ borderColor: "var(--danger)" }}>
-            {errors[searchParams.error]}
-          </div>
-        )}
-        <form action={login}>
-          <div className="field">
-            <label htmlFor="pw">Password</label>
-            <input id="pw" name="password" type="password" autoComplete="current-password" required />
-          </div>
-          <button className="btn" type="submit">
-            Sign in
-          </button>
-        </form>
-      </div>
-    );
-  }
+  if (!isAdmin()) return <AdminLogin error={searchParams.error} />;
 
   const [allPosts, subs, msgs, notes, members] = await Promise.all([
     listPosts({ includeDrafts: true }),
@@ -75,6 +44,9 @@ export default async function AdminPage({
           </Link>
           <Link className="btn btn--ghost" href="/admin/book">
             The book
+          </Link>
+          <Link className="btn btn--ghost" href="/admin/dashboard">
+            Dashboard
           </Link>
           <form action={logout}>
             <button className="btn btn--ghost" type="submit">
