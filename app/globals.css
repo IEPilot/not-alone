@@ -1214,7 +1214,6 @@ body.is-scrolled .site-header {
   background: linear-gradient(180deg, #0a0c10 0%, #11151b 55%, #161b22 100%);
 }
 .bokeh,
-.drip,
 .window-warmth { position: absolute; display: block; }
 .bokeh { border-radius: 50%; }
 .bokeh-1 {
@@ -1233,13 +1232,6 @@ body.is-scrolled .site-header {
   left: 44%; top: 67%; width: 80px; height: 80px;
   background: radial-gradient(circle, rgba(255, 255, 255, 0.45) 0%, rgba(229, 168, 80, 0.15) 35%, rgba(229, 168, 80, 0) 70%);
 }
-.drip {
-  width: 3px; border-radius: 3px;
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0), rgba(255, 255, 255, 0.26), rgba(255, 255, 255, 0));
-}
-.drip-1 { left: 7%; top: 12%; height: 42%; }
-.drip-2 { left: 34%; top: 2%; height: 52%; opacity: 0.85; }
-.drip-3 { left: 92%; top: 19%; height: 47%; }
 .window-warmth {
   inset: auto 0 0 0; height: 220px;
   background: linear-gradient(180deg, rgba(255, 255, 255, 0) 0%, rgba(240, 189, 107, 0.1) 100%);
@@ -1718,7 +1710,6 @@ body.is-scrolled .site-header {
 .site-ambient .bokeh-2 { left: -50px; top: 38%; width: 170px; height: 170px; filter: blur(5px); opacity: 0.7; }
 .site-ambient .bokeh-3 { left: auto; right: 3%; top: 62%; width: 120px; height: 120px; filter: blur(3px); opacity: 0.6; }
 .site-ambient .bokeh-4 { left: 8%; top: 84%; width: 80px; height: 80px; opacity: 0.5; }
-.site-ambient .drip { display: none; }
 .site-ambient .window-warmth {
   height: 40vh;
   background: linear-gradient(180deg, rgba(240, 189, 107, 0) 0%, rgba(240, 189, 107, 0.06) 100%);
@@ -1857,66 +1848,6 @@ body.is-scrolled .site-header {
 @media (prefers-reduced-motion: reduce) {
   .welcome-backdrop,
   .welcome-note { animation: none; }
-}
-
-/* ---------- Rain on every page ----------
-   Thin streaks fall constantly, with a few slow beads sliding down the glass.
-   It floats above the page but ignores the mouse, so every link and button still works.
-   See components/SiteRain.tsx to switch between rain on the sides and rain everywhere. */
-.site-rain {
-  position: fixed;
-  inset: 0;
-  z-index: 5;            /* above the page, below the header and pop-ups */
-  pointer-events: none;
-  overflow: hidden;
-  animation: warmth-on 2.4s ease-out 0.3s both;
-}
-/* across the whole screen, keep it fainter in the middle where people read */
-.site-rain--full {
-  -webkit-mask-image: linear-gradient(90deg, #000 0%, rgba(0, 0, 0, 0.45) 30%, rgba(0, 0, 0, 0.45) 70%, #000 100%);
-  mask-image: linear-gradient(90deg, #000 0%, rgba(0, 0, 0, 0.45) 30%, rgba(0, 0, 0, 0.45) 70%, #000 100%);
-}
-.rain-drop {
-  position: absolute;
-  top: 0;
-  width: 1px;
-  border-radius: 1px;
-  background: linear-gradient(180deg, rgba(200, 215, 230, 0), rgba(200, 215, 230, 0.75));
-  transform: translate3d(0, -130px, 0) rotate(8deg);
-  animation: rain-fall linear infinite;
-  will-change: transform;
-}
-@keyframes rain-fall {
-  to { transform: translate3d(-14vh, 110vh, 0) rotate(8deg); }
-}
-.rain-bead {
-  position: absolute;
-  top: 0;
-  border-radius: 50% 50% 50% 50% / 40% 40% 60% 60%;
-  background: radial-gradient(circle at 35% 30%, rgba(255, 255, 255, 0.85), rgba(200, 215, 230, 0.25) 55%, rgba(200, 215, 230, 0) 72%);
-  box-shadow: 0 0 6px rgba(240, 189, 107, 0.18);
-  transform: translate3d(0, -20px, 0);
-  animation: bead-slide cubic-bezier(0.55, 0, 0.75, 1) infinite;
-  will-change: transform;
-}
-@keyframes bead-slide {
-  0% { transform: translate3d(0, -20px, 0); }
-  35% { transform: translate3d(0, 18vh, 0); }      /* pauses, the way a drop catches on glass */
-  45% { transform: translate3d(1px, 20vh, 0); }
-  100% { transform: translate3d(-2px, 105vh, 0); }
-}
-/* narrower bands and fewer streaks on phones, so text stays clear */
-@media (max-width: 700px) {
-  .site-rain--sides .rain-drop:nth-child(3n),
-  .site-rain--full .rain-drop:nth-child(2n) { display: none; }
-  .site-rain--sides { -webkit-mask-image: linear-gradient(90deg, #000 0%, transparent 9%, transparent 91%, #000 100%); mask-image: linear-gradient(90deg, #000 0%, transparent 9%, transparent 91%, #000 100%); }
-}
-/* anyone who asks their device for less motion gets no rain */
-@media (prefers-reduced-motion: reduce) {
-  .site-rain { display: none; }
-}
-@media print {
-  .site-rain { display: none; }
 }
 
 /* ---------- Midnight Dashboard (the desktop "widget") ---------- */

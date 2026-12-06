@@ -1,4 +1,4 @@
-// Night seen through a rainy window: soft out-of-focus lamps and a few streaks of rain,
+// Night through a window: soft out-of-focus lamps and a warm glow,
 // drawn in CSS so it loads instantly and carries no image weight. Decorative only.
 export function RainyWindow() {
   return (
@@ -7,9 +7,6 @@ export function RainyWindow() {
       <span className="bokeh bokeh-2" />
       <span className="bokeh bokeh-3" />
       <span className="bokeh bokeh-4" />
-      <span className="drip drip-1" />
-      <span className="drip drip-2" />
-      <span className="drip drip-3" />
       <span className="window-warmth" />
     </>
   );
