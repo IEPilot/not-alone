@@ -13,7 +13,6 @@ import SiteHeader from "@/components/SiteHeader";
 import SiteFooter from "@/components/SiteFooter";
 import ScrollEffects from "@/components/ScrollEffects";
 import WelcomeNote from "@/components/WelcomeNote";
-import SiteRain from "@/components/SiteRain";
 import { RainyWindow } from "@/components/Hero";
 import { site } from "@/lib/site";
 
@@ -47,7 +46,6 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <div className="site-ambient" aria-hidden="true">
           <RainyWindow />
         </div>
-        <SiteRain placement="full" />
         <SiteHeader />
         <main id="main" tabIndex={-1}>
           {children}
