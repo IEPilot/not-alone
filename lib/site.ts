@@ -18,6 +18,7 @@ export const nav = [
   { href: "/book", label: "Book" },
   { href: "/about", label: "About" },
   { href: "/notes", label: "Notes" },
+  { href: "/journal", label: "Journal" },
   { href: "/resources", label: "Resources" },
   { href: "/contact", label: "Contact" },
 ];

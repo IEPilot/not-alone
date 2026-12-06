@@ -1949,3 +1949,191 @@ body:has(.dash-login) .site-footer { display: none; }
 .dash-when { font-size: 0.75rem; color: var(--muted); white-space: nowrap; }
 .dash-foot { margin-top: 1.2rem; font-size: 0.8rem; color: var(--muted); }
 .dash-foot a { color: var(--amber); }
+
+/* ---------- Journal: a private page for the hard hours ---------- */
+.journal-wrap { padding-bottom: 5rem; }
+.journal-tabs { margin-top: 0; margin-bottom: 2.4rem; }
+.journal-tabs .chip { background: none; cursor: pointer; }
+.journal-tabs .chip[aria-selected="true"] { color: var(--amber); border-color: var(--amber); }
+
+/* The four steps, joined by a thread that fills with lamplight as you scroll */
+.journal-thread {
+  --fill: 0;
+  counter-reset: step;
+  list-style: none;
+  margin: 0 0 1.6rem;
+  padding: 0 0 0 3.2rem;
+  position: relative;
+}
+.journal-thread::before,
+.journal-thread::after {
+  content: "";
+  position: absolute;
+  left: calc(1rem - 1px);
+  top: 1rem;
+  bottom: 1.4rem;
+  width: 2px;
+  border-radius: 2px;
+}
+.journal-thread::before { background: var(--line); }
+.journal-thread::after {
+  background: var(--amber);
+  box-shadow: 0 0 10px 1px var(--amber-glow);
+  transform-origin: top;
+  transform: scaleY(var(--fill));
+  transition: transform 0.15s linear;
+}
+.journal-step {
+  counter-increment: step;
+  position: relative;
+  z-index: 1; /* above the thread, even while fading in */
+  margin-bottom: 2.6rem;
+}
+.journal-step::before {
+  content: counter(step);
+  position: absolute;
+  z-index: 1;
+  left: -3.2rem;
+  top: -0.1rem;
+  width: 2rem;
+  height: 2rem;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--bg);
+  border: 1px solid var(--slate);
+  color: var(--muted);
+  font-family: "Caveat", "Segoe Script", cursive;
+  font-size: 1.35rem;
+  font-weight: 700;
+  line-height: 1;
+  transition: border-color 0.3s ease, color 0.3s ease, box-shadow 0.3s ease;
+}
+.journal-step[data-filled="true"]::before {
+  border-color: var(--amber);
+  color: var(--amber);
+  box-shadow: 0 0 14px -2px var(--amber-glow);
+}
+.journal-q {
+  font-family: "Caveat", "Segoe Script", cursive;
+  font-size: 1.75rem;
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--text-strong);
+  margin-bottom: 0.3rem;
+}
+.journal-hint {
+  font-size: 0.9rem;
+  color: var(--muted);
+  line-height: 1.55;
+  margin: 0 0 0.9rem;
+}
+.journal-intensity { display: flex; align-items: center; gap: 1rem; margin-top: 1rem; }
+.journal-intensity input[type="range"] { flex: 1; accent-color: var(--amber); }
+.journal-intensity[data-rated="false"] input[type="range"] { opacity: 0.5; }
+.journal-intensity[data-rated="false"] .journal-intensity-val { color: var(--muted); }
+.journal-intensity-val {
+  font-family: var(--font-mono);
+  font-size: 0.82rem;
+  color: var(--amber);
+  min-width: 5rem;
+  text-align: right;
+}
+.journal-scale {
+  display: flex;
+  justify-content: space-between;
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  letter-spacing: 0.06em;
+  color: var(--muted);
+  margin-top: 0.1rem;
+  padding-right: 6rem;
+}
+.journal-actions { display: flex; align-items: center; gap: 1rem; flex-wrap: wrap; padding-left: 3.2rem; }
+.journal .status { padding-left: 3.2rem; }
+.journal-empty { color: var(--muted); font-size: 1rem; margin: 0.4rem 0 1rem; }
+
+/* Past pages: ripped-out sheets, like the cards and notes elsewhere on the site */
+.journal-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+  margin-bottom: 1.6rem;
+}
+.journal-bar p { margin: 0; }
+.journal-bar-actions { display: flex; gap: 0.7rem; flex-wrap: wrap; }
+.journal-wall { margin-bottom: 1.4rem; }
+.journal-page { padding: 1.5rem 1.4rem 1.2rem; }
+.journal-date {
+  font-family: "Caveat", "Segoe Script", cursive;
+  font-size: 1.45rem;
+  font-weight: 700;
+  line-height: 1.1;
+  color: var(--paper-red);
+  margin: 0 0 0.4rem;
+}
+.journal-page dl { margin: 0; }
+.journal-page dt {
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--paper-red);
+  margin-top: 0.7rem;
+}
+.journal-page dd {
+  margin: 0.1rem 0 0;
+  color: var(--ink);
+  font-size: 0.98rem;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+.journal-page .link-button {
+  color: var(--paper-red);
+  font-size: 0.85rem;
+  margin-top: 0.9rem;
+}
+.journal-page .link-button:hover { color: var(--ink); }
+
+/* Looking back */
+.journal-repeats { list-style: none; margin: 0 0 2.2rem; padding: 0; }
+.journal-repeats li {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.85rem 0;
+  border-top: 1px solid var(--line);
+}
+.journal-repeats li:last-child { border-bottom: 1px solid var(--line); }
+.journal-repeat-label { display: inline-block; color: var(--text-strong); }
+.journal-repeat-label::first-letter { text-transform: uppercase; }
+.journal-repeat-n { font-family: var(--font-mono); font-size: 0.85rem; color: var(--amber); white-space: nowrap; }
+
+.journal-support { margin-top: 3.2rem; margin-bottom: 0; }
+
+@media (max-width: 600px) {
+  .journal-thread { padding-left: 2.7rem; }
+  .journal-thread::before,
+  .journal-thread::after { left: calc(0.85rem - 1px); }
+  .journal-step::before { left: -2.7rem; width: 1.7rem; height: 1.7rem; font-size: 1.2rem; }
+  .journal-q { font-size: 1.55rem; }
+  .journal-actions,
+  .journal .status { padding-left: 2.7rem; }
+}
+
+/* With Journal added there are eight links: tighten them a little on small laptops and tablets
+   so the bar still fits just above the width where the menu collapses. */
+@media (min-width: 821px) and (max-width: 1000px) {
+  .nav { gap: 0.1rem; }
+  .nav a { padding-inline: 0.45rem; letter-spacing: 0.03em; }
+}
+@media (min-width: 821px) and (max-width: 940px) {
+  .nav { gap: 0; }
+  .nav a { padding-inline: 0.3rem; font-size: 0.76rem; letter-spacing: 0.02em; }
+}
