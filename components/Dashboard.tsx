@@ -2,12 +2,10 @@
 
 import { useCallback, useEffect, useState } from "react";
 
-type Item = { kind: string; at: string; text: string; href: string };
 type Stats = {
   updatedAt: string;
   totals: Record<string, number>;
   stamps: Record<string, string[]>;
-  recent: Item[];
 };
 
 const SEEN_KEY = "nam_dash_last_seen";
@@ -21,16 +19,6 @@ const TILES: { key: string; label: string; stamp?: string; href: string }[] = [
   { key: "messages", label: "Messages", stamp: "message", href: "/admin#messages" },
   { key: "members", label: "Members", stamp: "member", href: "/admin#members" },
 ];
-
-const ICON: Record<string, string> = {
-  subscriber: "✉",
-  note: "✎",
-  reply: "↩",
-  comment: "💬",
-  message: "✉",
-  member: "☺",
-  post: "★",
-};
 
 function readSeen(): string {
   try {
@@ -87,7 +75,6 @@ export default function Dashboard() {
 
   const newCount = (stamp?: string) => (stamp && stats ? (stats.stamps[stamp] || []).filter((at) => at > seen).length : 0);
   const totalNew = stats ? Object.values(stats.stamps).flat().filter((at) => at > seen).length : 0;
-  const attention = stats ? (stats.totals.held || 0) + (stats.totals.reported || 0) : 0;
 
   // Count in the window title and on the app icon, when installed.
   useEffect(() => {
@@ -135,15 +122,6 @@ export default function Dashboard() {
 
       {error && <p className="dash-error">{error}</p>}
 
-      {attention > 0 && (
-        <a className="dash-alert" href="/admin#notes">
-          {stats!.totals.held > 0 && `${stats!.totals.held} held for crisis words`}
-          {stats!.totals.held > 0 && stats!.totals.reported > 0 && " · "}
-          {stats!.totals.reported > 0 && `${stats!.totals.reported} taken down by reports`}
-          {" — take a look →"}
-        </a>
-      )}
-
       <section className="dash-tiles" aria-label="Totals">
         {TILES.map((t) => {
           const n = newCount(t.stamp);
@@ -161,28 +139,6 @@ export default function Dashboard() {
           {stats && stats.totals.drafts > 0 && <span className="dash-muted">{stats.totals.drafts} in drafts</span>}
         </a>
       </section>
-
-      <section className="dash-feed" aria-label="Latest activity">
-        <h2>Latest</h2>
-        {stats && stats.recent.length === 0 && <p className="dash-muted">Nothing yet. It will show up here.</p>}
-        <ul>
-          {stats?.recent.map((i, idx) => (
-            <li key={idx} className={i.at > seen ? "is-new" : ""}>
-              <a href={i.href}>
-                <span className="dash-icon" aria-hidden="true">
-                  {ICON[i.kind] || "•"}
-                </span>
-                <span className="dash-text">{i.text}</span>
-                <span className="dash-when">{ago(i.at)}</span>
-              </a>
-            </li>
-          ))}
-        </ul>
-      </section>
-
-      <footer className="dash-foot">
-        <a href="/admin">Open admin</a> · <a href="/">View site</a>
-      </footer>
     </div>
   );
 }

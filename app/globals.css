@@ -1891,18 +1891,6 @@ body:has(.dash-login) .site-footer { display: none; }
 .dash-btn--primary { background: var(--amber); border-color: var(--amber); color: #111316; }
 .dash-btn--primary:disabled { background: transparent; color: var(--muted); border-color: var(--line); cursor: default; }
 .dash-error { color: var(--danger); font-size: 0.85rem; }
-.dash-alert {
-  display: block;
-  margin-bottom: 1rem;
-  padding: 0.7rem 0.9rem;
-  border-radius: 10px;
-  background: rgba(217, 139, 122, 0.12);
-  border: 1px solid rgba(217, 139, 122, 0.45);
-  color: var(--text-strong);
-  text-decoration: none;
-  font-weight: 700;
-  font-size: 0.88rem;
-}
 .dash-tiles {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
@@ -1927,28 +1915,6 @@ body:has(.dash-login) .site-footer { display: none; }
 .dash-label { font-size: 0.8rem; color: var(--muted); }
 .dash-new { font-size: 0.78rem; font-weight: 800; color: var(--amber-bright); }
 .dash-muted { font-size: 0.78rem; color: var(--muted); }
-.dash-feed { margin-top: 1.4rem; }
-.dash-feed h2 { font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.12em; color: var(--muted); margin: 0 0 0.5rem; }
-.dash-feed ul { list-style: none; padding: 0; margin: 0; }
-.dash-feed li a {
-  display: grid;
-  grid-template-columns: 1.4rem 1fr auto;
-  gap: 0.6rem;
-  align-items: baseline;
-  padding: 0.55rem 0.2rem;
-  border-bottom: 1px solid var(--line);
-  color: var(--text);
-  text-decoration: none;
-  font-size: 0.88rem;
-}
-.dash-feed li a:hover .dash-text { color: var(--text-strong); }
-.dash-feed li.is-new .dash-text { color: var(--text-strong); font-weight: 700; }
-.dash-feed li.is-new .dash-icon { color: var(--amber-bright); }
-.dash-icon { color: var(--muted); text-align: center; }
-.dash-text { overflow-wrap: anywhere; }
-.dash-when { font-size: 0.75rem; color: var(--muted); white-space: nowrap; }
-.dash-foot { margin-top: 1.2rem; font-size: 0.8rem; color: var(--muted); }
-.dash-foot a { color: var(--amber); }
 
 /* ---------- Journal: a private page for the hard hours ---------- */
 .journal-wrap { padding-bottom: 5rem; }
