@@ -229,6 +229,9 @@ export default function Dashboard() {
           </p>
         </div>
         <div className="dash-actions">
+          <a className="dash-btn" href="/" target="_blank" rel="noopener">
+            Visit site ↗
+          </a>
           <button type="button" className="dash-btn" onClick={load}>
             Refresh
           </button>
