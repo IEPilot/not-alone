@@ -45,7 +45,7 @@ export default function SiteFooter() {
         </div>
         <div className="footer-bottom">
           <span>
-            © {new Date().getFullYear()} {site.name} · A {site.publisher} project
+            © {new Date().getFullYear()} {site.name} · Created by Brian Luciani · A {site.publisher} project
           </span>
           <span>Not a substitute for professional care.</span>
         </div>
