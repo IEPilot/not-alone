@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
+import { afterIntro } from "@/components/SiteIntro";
 
 // "Before anything else": a short note that rises into view a few moments after someone lands on the home page.
 // Shown every time the home page is opened. Not shown on any other page.
@@ -19,11 +20,18 @@ export default function WelcomeNote({ author }: { author: string }) {
       setOpen(false); // leaving the home page closes it
       return;
     }
-    const t = window.setTimeout(() => {
-      lastFocus.current = document.activeElement as HTMLElement | null;
-      setOpen(true);
-    }, DELAY_MS);
-    return () => window.clearTimeout(t);
+    // If the cinematic opening is playing, start the countdown once it has finished.
+    let t = 0;
+    const stop = afterIntro(() => {
+      t = window.setTimeout(() => {
+        lastFocus.current = document.activeElement as HTMLElement | null;
+        setOpen(true);
+      }, DELAY_MS);
+    });
+    return () => {
+      stop();
+      window.clearTimeout(t);
+    };
   }, [pathname]);
 
   const close = useCallback(() => {
