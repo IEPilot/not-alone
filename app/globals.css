@@ -2205,7 +2205,7 @@ a.dash-btn { text-decoration: none; display: inline-flex; align-items: center; }
   .nav a { padding-inline: 0.3rem; font-size: 0.76rem; letter-spacing: 0.02em; }
 }
 
-/* ---------- Cinematic opening (home page, once per tab): see components/SiteIntro.tsx ---------- */
+/* ---------- Cinematic opening (home page, every visit): see components/SiteIntro.tsx ---------- */
 .site-intro { display: none; }
 html.intro-on { overflow: hidden; }
 html.intro-on .site-intro {
@@ -2266,12 +2266,13 @@ html.intro-on .site-intro {
 .intro-crawl span {
   display: inline-block;
   white-space: nowrap;
-  font-size: clamp(1.3rem, 5.8vw, 4.6rem);
-  font-style: italic;
+  font-family: var(--font-hand);
+  font-size: clamp(1.15rem, 5vw, 3.3rem);
   font-weight: 400;
-  letter-spacing: 0.02em;
-  color: var(--text-strong);
-  text-shadow: 0 0 24px rgba(236, 238, 240, 0.35), 0 0 60px rgba(229, 168, 80, 0.25);
+  line-height: 1.8;
+  text-transform: lowercase;
+  color: var(--amber-bright);
+  text-shadow: 0 0 22px rgba(240, 189, 107, 0.45), 0 0 60px rgba(229, 168, 80, 0.25);
   transform: translateX(100vw);
   animation: intro-crawl 5.4s linear 0.6s both;
 }
@@ -2294,24 +2295,24 @@ html.intro-on .site-intro {
   text-align: center;
   padding: 0 1rem;
 }
-.intro-title-main {
-  font-size: clamp(2.8rem, 10vw, 7rem);
+.intro-title-main,
+.intro-title-sub {
+  font-family: var(--font-body);
   font-weight: 800;
   line-height: 1;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
+  letter-spacing: 0.01em;
+  text-transform: lowercase;
   color: var(--text-strong);
   opacity: 0;
+}
+.intro-title-main {
+  font-size: clamp(3rem, 11vw, 7.5rem);
   animation: intro-emerge 2.6s cubic-bezier(0.2, 0.7, 0.2, 1) 5.9s forwards;
 }
-.intro-title-hand {
-  font-family: "Caveat", cursive;
-  font-weight: 700;
-  font-size: clamp(2.2rem, 7vw, 4.8rem);
-  line-height: 1.1;
-  color: var(--amber-bright);
-  opacity: 0;
-  animation: intro-emerge-hand 1.8s cubic-bezier(0.2, 0.7, 0.2, 1) 7.2s forwards;
+.intro-title-sub {
+  margin-top: 0.15em;
+  font-size: clamp(1.9rem, 6.6vw, 4.5rem);
+  animation: intro-emerge-sub 1.8s cubic-bezier(0.2, 0.7, 0.2, 1) 7.1s forwards;
 }
 @keyframes intro-emerge {
   0% {
@@ -2327,14 +2328,14 @@ html.intro-on .site-intro {
     opacity: 1;
     color: var(--text-strong);
     filter: blur(0);
-    letter-spacing: 0.04em;
+    letter-spacing: 0.01em;
     transform: scale(1);
     text-shadow: 0 0 40px rgba(229, 168, 80, 0.35), 0 2px 0 rgba(0, 0, 0, 0.6);
   }
 }
-@keyframes intro-emerge-hand {
-  from { opacity: 0; filter: blur(10px); transform: translateY(0.4em); }
-  to { opacity: 1; filter: blur(0); transform: none; text-shadow: 0 0 30px rgba(229, 168, 80, 0.55); }
+@keyframes intro-emerge-sub {
+  from { opacity: 0; color: #20242a; filter: blur(10px); transform: translateY(0.3em); }
+  to { opacity: 1; color: var(--text-strong); filter: blur(0); transform: none; text-shadow: 0 0 34px rgba(229, 168, 80, 0.4); }
 }
 
 .intro-skip {

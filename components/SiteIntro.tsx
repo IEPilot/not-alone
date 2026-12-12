@@ -10,9 +10,9 @@ import { INTRO_DONE_EVENT } from "@/lib/intro";
 // The overlay is always in the markup but hidden by CSS. A tiny script in <head> (INTRO_SCRIPT in lib/intro.ts)
 // adds `intro-on` to <html> before the first paint, only when:
 //   - the visitor is on the home page,
-//   - they haven't seen it yet in this browser tab,
 //   - they haven't asked their device to reduce motion.
-// So there's no flash of the site first, and client-side navigation back home never replays it.
+// It plays on every visit (every full page load of the home page, reloads included). Clicking "Home"
+// from inside the site doesn't replay it, so people browsing aren't stopped every time.
 
 const PLAY_MS = 9300; // when the fade-out begins
 const FADE_MS = 1200;
@@ -53,8 +53,8 @@ export default function SiteIntro() {
         <span>You&rsquo;re not the only one awake.</span>
       </div>
       <p className="intro-title" aria-hidden="true">
-        <span className="intro-title-main">Not Alone</span>
-        <span className="intro-title-hand">at Midnight</span>
+        <span className="intro-title-main">not alone</span>
+        <span className="intro-title-sub">at midnight</span>
       </p>
       <button
         type="button"
