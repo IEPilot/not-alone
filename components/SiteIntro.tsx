@@ -9,8 +9,7 @@ import { INTRO_DONE_EVENT } from "@/lib/intro";
 //
 // The overlay is always in the markup but hidden by CSS. A tiny script in <head> (INTRO_SCRIPT in lib/intro.ts)
 // adds `intro-on` to <html> before the first paint, only when:
-//   - the visitor is on the home page,
-//   - they haven't asked their device to reduce motion.
+//   - the visitor is on the home page (the same on phones, tablets and computers).
 // It plays on every visit (every full page load of the home page, reloads included). Clicking "Home"
 // from inside the site doesn't replay it, so people browsing aren't stopped every time.
 

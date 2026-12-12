@@ -2358,7 +2358,3 @@ html.intro-on .site-intro {
 .intro-skip:focus-visible { color: var(--text-strong); border-color: var(--amber); }
 @keyframes intro-fade-in { to { opacity: 1; } }
 
-@media (prefers-reduced-motion: reduce) {
-  html.intro-on .site-intro { display: none; }
-  html.intro-on { overflow: auto; }
-}
