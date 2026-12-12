@@ -2204,3 +2204,160 @@ a.dash-btn { text-decoration: none; display: inline-flex; align-items: center; }
   .nav { gap: 0; }
   .nav a { padding-inline: 0.3rem; font-size: 0.76rem; letter-spacing: 0.02em; }
 }
+
+/* ---------- Cinematic opening (home page, once per tab): see components/SiteIntro.tsx ---------- */
+.site-intro { display: none; }
+html.intro-on { overflow: hidden; }
+html.intro-on .site-intro {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  background: #050608;
+  cursor: pointer;
+  transition: opacity 1.2s ease;
+}
+.site-intro.is-leaving { opacity: 0; pointer-events: none; }
+.site-intro.is-leaving .intro-bar--top { transform: translateY(-100%); }
+.site-intro.is-leaving .intro-bar--bottom { transform: translateY(100%); }
+
+/* letterbox bars */
+.intro-bar {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 11vh;
+  background: #000;
+  z-index: 2;
+  transition: transform 1.2s cubic-bezier(0.6, 0, 0.3, 1);
+  animation: intro-bar-in 1.1s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+.intro-bar--top { top: 0; --from: -100%; }
+.intro-bar--bottom { bottom: 0; --from: 100%; }
+@keyframes intro-bar-in { from { transform: translateY(var(--from)); } }
+
+/* the lamp light that comes up behind the title */
+.intro-glow {
+  position: absolute;
+  width: 120vmax;
+  height: 120vmax;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(229, 168, 80, 0.22) 0%, rgba(229, 168, 80, 0.07) 28%, transparent 60%);
+  opacity: 0;
+  transform: scale(0.4);
+  animation: intro-glow 3.2s cubic-bezier(0.2, 0.7, 0.2, 1) 5.6s forwards;
+}
+@keyframes intro-glow {
+  to { opacity: 1; transform: scale(1); }
+}
+
+/* "You're not the only one awake." rushes in, pauses at the center, then drifts away */
+.intro-crawl {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 18%, #000 82%, transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 18%, #000 82%, transparent);
+}
+.intro-crawl span {
+  display: inline-block;
+  white-space: nowrap;
+  font-size: clamp(1.3rem, 5.8vw, 4.6rem);
+  font-style: italic;
+  font-weight: 400;
+  letter-spacing: 0.02em;
+  color: var(--text-strong);
+  text-shadow: 0 0 24px rgba(236, 238, 240, 0.35), 0 0 60px rgba(229, 168, 80, 0.25);
+  transform: translateX(100vw);
+  animation: intro-crawl 5.4s linear 0.6s both;
+}
+@keyframes intro-crawl {
+  0% { transform: translateX(100vw); opacity: 0; filter: blur(6px); animation-timing-function: cubic-bezier(0.15, 0.6, 0.25, 1); }
+  10% { opacity: 1; }
+  40% { transform: translateX(calc(50vw - 50%)); filter: blur(0); }
+  64% { transform: translateX(calc(50vw - 50% - 2vw)); opacity: 1; filter: blur(0); animation-timing-function: cubic-bezier(0.6, 0, 0.85, 0.4); }
+  100% { transform: translateX(-100%); opacity: 0; filter: blur(8px); }
+}
+
+/* "Not Alone at Midnight" emerges from the shadow */
+.intro-title {
+  position: relative;
+  z-index: 1;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding: 0 1rem;
+}
+.intro-title-main {
+  font-size: clamp(2.8rem, 10vw, 7rem);
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--text-strong);
+  opacity: 0;
+  animation: intro-emerge 2.6s cubic-bezier(0.2, 0.7, 0.2, 1) 5.9s forwards;
+}
+.intro-title-hand {
+  font-family: "Caveat", cursive;
+  font-weight: 700;
+  font-size: clamp(2.2rem, 7vw, 4.8rem);
+  line-height: 1.1;
+  color: var(--amber-bright);
+  opacity: 0;
+  animation: intro-emerge-hand 1.8s cubic-bezier(0.2, 0.7, 0.2, 1) 7.2s forwards;
+}
+@keyframes intro-emerge {
+  0% {
+    opacity: 0;
+    color: #20242a;
+    filter: blur(16px);
+    letter-spacing: 0.4em;
+    transform: scale(1.12);
+    text-shadow: none;
+  }
+  45% { opacity: 1; color: #4b525b; }
+  100% {
+    opacity: 1;
+    color: var(--text-strong);
+    filter: blur(0);
+    letter-spacing: 0.04em;
+    transform: scale(1);
+    text-shadow: 0 0 40px rgba(229, 168, 80, 0.35), 0 2px 0 rgba(0, 0, 0, 0.6);
+  }
+}
+@keyframes intro-emerge-hand {
+  from { opacity: 0; filter: blur(10px); transform: translateY(0.4em); }
+  to { opacity: 1; filter: blur(0); transform: none; text-shadow: 0 0 30px rgba(229, 168, 80, 0.55); }
+}
+
+.intro-skip {
+  position: absolute;
+  right: 1.25rem;
+  bottom: calc(11vh + 1rem);
+  z-index: 3;
+  padding: 0.5rem 0.9rem;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.35);
+  color: var(--muted);
+  font: 600 0.82rem var(--font-body);
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  opacity: 0;
+  animation: intro-fade-in 0.6s ease 1.2s forwards;
+}
+.intro-skip:hover,
+.intro-skip:focus-visible { color: var(--text-strong); border-color: var(--amber); }
+@keyframes intro-fade-in { to { opacity: 1; } }
+
+@media (prefers-reduced-motion: reduce) {
+  html.intro-on .site-intro { display: none; }
+  html.intro-on { overflow: auto; }
+}

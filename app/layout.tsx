@@ -13,6 +13,8 @@ import SiteHeader from "@/components/SiteHeader";
 import SiteFooter from "@/components/SiteFooter";
 import ScrollEffects from "@/components/ScrollEffects";
 import WelcomeNote from "@/components/WelcomeNote";
+import SiteIntro from "@/components/SiteIntro";
+import { INTRO_SCRIPT } from "@/lib/intro";
 import { RainyWindow } from "@/components/Hero";
 import { site } from "@/lib/site";
 
@@ -45,8 +47,13 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en">
+    <html lang="en" suppressHydrationWarning>
+      <head>
+        {/* Decides before first paint whether the cinematic opening plays (see components/SiteIntro.tsx). */}
+        <script dangerouslySetInnerHTML={{ __html: INTRO_SCRIPT }} />
+      </head>
       <body>
+        <SiteIntro />
         <a href="#main" className="skip-link">
           Skip to content
         </a>
