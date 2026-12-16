@@ -232,6 +232,9 @@ export default function Dashboard() {
           <a className="dash-btn" href="/" target="_blank" rel="noopener">
             Visit site ↗
           </a>
+          <a className="dash-btn" href="/admin" target="_blank" rel="noopener">
+            Admin ↗
+          </a>
           <button type="button" className="dash-btn" onClick={load}>
             Refresh
           </button>
